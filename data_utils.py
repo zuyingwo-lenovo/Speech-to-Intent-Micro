@@ -198,7 +198,7 @@ def create_aug_pipeline():
         AddBackgroundNoise(sounds_path="data/wavs/background_noise", p=0.3),
         ClippingDistortion(p=0.3),
         PitchShift(min_semitones=-4, max_semitones=4, p=0.2),
-        Shift(min_fraction=-0.5, max_fraction=0.5, p=0.1),
+        Shift(min_shift=-0.5, max_shift=0.5, shift_unit="fraction", p=0.1),
         Gain(p=0.2),
         TimeStretch(p=0.05)
         ])
@@ -207,7 +207,7 @@ def create_aug_pipeline():
         AddGaussianNoise(min_amplitude=0.001, max_amplitude=0.015, p=0.1),
         ClippingDistortion(p=0.3),
         PitchShift(min_semitones=-4, max_semitones=4, p=0.2),
-        Shift(min_fraction=-0.5, max_fraction=0.5, p=0.1),
+        Shift(min_shift=-0.5, max_shift=0.5, shift_unit="fraction", p=0.1),
         Gain(p=0.2),
         TimeStretch(p=0.05)
         ])
@@ -278,7 +278,7 @@ class DataGenerator(Sequence):
             prefix = "data"
             wav_file = os.path.join(prefix, batch_item)
             audio, sample_rate = librosa.load(wav_file, sr=16000, res_type='kaiser_best')
-            audio = librosa.util.fix_length(audio, 16000*3)
+            audio = librosa.util.fix_length(audio, size=16000*3)
 
             if self.aug_pipeline:
                 audio = self.aug_pipeline(audio, sample_rate)
@@ -308,5 +308,5 @@ class DataGenerator(Sequence):
             intent_y[i,] = np.eye(self.n_intents)[intent]
             slot_y[i,] = np.eye(self.n_slots)[slot][np.newaxis, :]
 
-        return [intent_y, slot_y]
+        return (intent_y, slot_y)
 

@@ -30,7 +30,7 @@ def main(args):
     }
 
     audio, sample_rate = librosa.load(args.wav_file, sr=16000, res_type='kaiser_best')
-    audio = librosa.util.fix_length(audio, 16000*3)
+    audio = librosa.util.fix_length(audio, size=16000*3)
     features = generate_features(True, audio, audio_params["sampling_rate"], 
                                           audio_params["win_size_ms"], audio_params["win_increase_ms"], 32, 
                                           audio_params['num_cepstral'], audio_params['min_freq'], audio_params['max_freq'])

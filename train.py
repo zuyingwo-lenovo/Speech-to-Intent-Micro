@@ -7,7 +7,7 @@ import sys
 from datetime import datetime
 
 from tensorflow.keras.optimizers import Adam
-from tensorflow.keras.callbacks import ReduceLROnPlateau, EarlyStopping, ModelCheckpoint, TensorBoard
+from tensorflow.keras.callbacks import ReduceLROnPlateau, EarlyStopping, ModelCheckpoint
 
 from data_utils import save_obj, load_obj, DatasetFactory, DataGenerator
 from models import get_model, tflite_convert, tflite_micro_convert
@@ -116,7 +116,7 @@ def main(args):
 
     optim = Adam(learning_rate=args.lr)
 
-    model.compile(optimizer = optim, loss='categorical_crossentropy', metrics='accuracy')
+    model.compile(optimizer = optim, loss='categorical_crossentropy', metrics=['accuracy', 'accuracy'])
     model.summary()
 
     output_path = os.path.join("checkpoints", datetime.now().strftime('%Y-%m-%d_%H-%M-%S'))
@@ -128,13 +128,10 @@ def main(args):
     my_callbacks = [
         EarlyStopping(patience=20, restore_best_weights=True, verbose = 1),
         ModelCheckpoint(filepath=model_name, save_best_only=True, verbose = 1),
-        TensorBoard(log_dir='./logs'),
         ReduceLROnPlateau(monitor='val_loss', factor=0.1, patience=10, min_lr=1e-6, verbose = 1)]
     try:
         model.fit(training_generator, validation_data = validation_generator,
-                callbacks = my_callbacks, epochs=args.epochs,
-                workers = 4, max_queue_size = 10,
-                use_multiprocessing = False)
+                callbacks = my_callbacks, epochs=args.epochs)
     except KeyboardInterrupt:
         raise
 
