@@ -188,7 +188,7 @@ def tflite_convert(model, model_path, calibration_generator):
             X, _ = calibration_generator.__getitem__(i)
             yield [X.astype(np.float32)]
 
-    model.input.set_shape(1 + model.input.shape[1:])
+    # model.input.set_shape(1 + model.input.shape[1:])
 
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     converter.experimental_new_converter = True
